@@ -62,6 +62,88 @@ finishes") across every MCP client (Claude Desktop, Cursor, …). Notably, the L
 web bundle already contains AI tooling for lighting (`set_key_light_color`), so this
 is an extension of existing internal work, not a new direction.
 
+## Embedding in Launcher — concrete design
+
+This section answers the practical question: *what exactly does Launcher ship, and how
+do a browser tab and a local event source cooperate without Keychron becoming a
+driver company?*
+
+### 1. UI placement
+
+A new **"Status Lamp"** page in the Launcher sidebar (next to Keymap / Lighting /
+Macro), containing:
+
+- **Master toggle** — on/off for the feature.
+- **Zone picker** — the user clicks keys on the already-rendered keyboard layout to
+  select indicator keys (reuses the existing per-key RGB selection UI as-is).
+  Presets: "number row", "F-row", "right column", "whole board".
+- **Per-state style** — color + pattern (solid / blink / fast-blink) for
+  *working / pending-approval / done / error*, with a **live preview** button
+  (Launcher already holds the WebHID handle, so previewing is one SetLedColor away).
+- **Agent selector** — Claude Code / Codex CLI / Gemini CLI checkboxes, which decide
+  what hook/notify config gets generated in step 4.
+
+### 2. Configuration storage: the keyboard itself
+
+The zone and per-state styles are written to the **keyboard's onboard memory**
+(a new KC_RGB subcommand or a reserved VIA custom-channel block — tens of bytes).
+
+This is the key design decision, because it neatly decouples the two halves:
+
+```
+Launcher (browser, WebHID)  ──writes config──▶  keyboard EEPROM
+local daemon (hidapi)       ──reads  config──▶  renders states accordingly
+```
+
+- No Launcher↔daemon IPC, no localhost server, no CORS, no pairing UX.
+- The keyboard carries its own indicator config across machines — plug it into a
+  second computer running the daemon and it behaves identically.
+- Launcher stays what it is today: a configurator that talks to the keyboard.
+
+### 3. The local signal bridge: one tiny daemon
+
+Agent lifecycle events exist only as local processes, so a browser tab cannot be the
+runtime. The runtime is a **single static binary** (`keychron-agentd`, Go/Rust, no
+dependencies, ~1 MB):
+
+- Receives state changes as one-shot CLI calls from agent hooks
+  (`keychron-agentd status busy --session <id>`), maintains per-session slots,
+  renders onto the configured zone. (This repo's Python daemon is the working
+  blueprint: state files + a flock'd single renderer + 10 s re-assertion of per-key
+  mode to survive sleep/replug.)
+- **Distribution from Launcher**: when the master toggle is switched on, Launcher
+  offers the signed download / `brew install keychron-agentd` / `winget install`
+  one-liner.
+- **Liveness indication without a local server**: the daemon periodically writes a
+  heartbeat value to a scratch byte on the keyboard; Launcher reads it over WebHID
+  and shows "agent daemon: active". The keyboard doubles as the IPC bus — again, no
+  localhost networking.
+
+### 4. Hook config generation
+
+Launcher renders ready-to-paste snippets per selected agent (Claude Code
+`settings.json` hooks, Codex/Gemini equivalents) with the daemon path filled in —
+or, one step better, the daemon self-installs them: `keychron-agentd install --claude`
+(idempotent, versioned, uninstallable). The Launcher page simply shows that command.
+
+### 5. Shared-channel etiquette
+
+Launcher tab and daemon share the 0xFF60 raw HID interface. Both must filter
+responses by command echo (both already effectively do). Long-term, the firmware
+overlay command in the wishlist below reduces daemon traffic to state transitions
+only, making contention negligible.
+
+### 6. Rollout phases
+
+| Phase | Ships | Effort |
+|---|---|---|
+| A | Docs + link community CLIs from a Launcher help page | days |
+| B | Official `keychron-agentd` + Status Lamp page (config in keyboard EEPROM) | weeks |
+| C | Firmware indicator-overlay + Claude Code plugin + MCP mode | 1–2 quarters |
+
+Phase B is the sweet spot: software-only, works on every shipping Launcher-compatible
+board, and the toggle-switch UX the community is asking for.
+
 ## Firmware wishlist (optional, unlocks a premium experience)
 
 None of these block Tier 1, but each removes a host-side workaround:
