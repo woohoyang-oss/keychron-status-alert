@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.kb_sessions/
+.kb_status_*.pid
+.kb_status_*.lock
+.kb_status_*.log
+.kc_product
+.kc_zone.json

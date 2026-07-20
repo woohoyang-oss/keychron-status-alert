@@ -1,0 +1,65 @@
+{
+  "//": "Merge into ~/.claude/settings.json — adjust the absolute paths to your checkout.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/path/to/keychron-status-alert/.venv/bin/python /path/to/keychron-status-alert/src/kb_status.py event busy",
+            "timeout": 10,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/path/to/keychron-status-alert/.venv/bin/python /path/to/keychron-status-alert/src/kb_status.py event done",
+            "timeout": 10,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/path/to/keychron-status-alert/.venv/bin/python /path/to/keychron-status-alert/src/kb_status.py event error",
+            "timeout": 10,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/path/to/keychron-status-alert/.venv/bin/python /path/to/keychron-status-alert/src/kb_status.py event attention",
+            "timeout": 10,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/path/to/keychron-status-alert/.venv/bin/python /path/to/keychron-status-alert/src/kb_status.py end",
+            "timeout": 10,
+            "async": true
+          }
+        ]
+      }
+    ]
+  }
+}
