@@ -2,6 +2,16 @@
 
 **Turn any Keychron keyboard's RGB into an AI-agent status lamp — no firmware modification, no driver.**
 
+<p align="center">
+  <img src="docs/assets/how-it-works.svg" alt="How it works: agent lifecycle hooks → state files → renderer daemon → per-key RGB over raw HID; session n lights zone key n (yellow working, orange pending approval, green done, red error)" width="920">
+</p>
+
+<p align="center">
+  <img src="docs/assets/status-lamp-q65.jpg" alt="Keychron Q65 Max with transparent keycaps on the number row acting as per-session status lights" width="520">
+  <br>
+  <sub>Live on a Q65 Max — transparent keycaps on the number row, one key per agent session.</sub>
+</p>
+
 While an AI coding agent (Claude Code, Codex CLI, Gemini CLI…) works in the background,
 its lifecycle state is mirrored onto the keyboard's per-key RGB over the stock firmware's
 raw HID channel — the same channel Keychron Launcher already uses:
