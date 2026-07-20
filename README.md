@@ -55,7 +55,23 @@ Claude Code lifecycle hooks          state files              single renderer da
 Validated on Keychron Q65 Max and two additional QMK/HE boards (100-key and 4-key form
 factors) — the code auto-adapts to any LED count.
 
-## Quick start (reference implementation, macOS)
+## Setup by your own AI agent (recommended)
+
+You don't install this — **your agent does**. Paste this into Claude Code (or any
+agent with shell access) while your Keychron is connected via USB:
+
+```
+Fetch https://raw.githubusercontent.com/woohoyang-oss/keychron-status-alert/main/docs/AGENT-SETUP.md
+and follow it to set up my Keychron keyboard as an AI status lamp.
+```
+
+The agent clones the repo, probes your keyboard's LED layout, asks you two questions
+(which board, which keys), lights the zone for visual confirmation, registers its own
+lifecycle hooks, and runs an end-to-end test — typically under two minutes. This
+"README-is-the-installer" flow is also exactly what an official Launcher/plugin
+integration would automate away entirely (see the integration doc).
+
+## Quick start (manual, macOS)
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install hidapi
